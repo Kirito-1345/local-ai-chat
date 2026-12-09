@@ -15,7 +15,7 @@ Gradio-based chat frontend with multimodal support, communicating via LM Studio'
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.10+
 - [LM Studio](https://lmstudio.ai/) with Local Server running on `localhost:1234`
 - For image analysis: a model with vision support (e.g. LLaVA, Gemma Multimodal)
 - For audio/microphone input: `openai-whisper` + `ffmpeg` installed on your system
@@ -29,9 +29,9 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Gradio binds to `0.0.0.0:7860`, LM Studio is expected at `http://localhost:1234/v1`.
+Gradio listens on `127.0.0.1:7860` (this computer only), LM Studio is expected at `http://localhost:1234/v1`.
 
-On first launch with audio enabled, Whisper will automatically download the `base` model (~140MB).
+Whisper is loaded on the first audio message and then downloads the `base` model (~140MB).
 
 ---
 
@@ -43,12 +43,24 @@ Overridable via environment variables at runtime:
 |---|---|---|
 | `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | OpenAI-compatible endpoint |
 | `LMSTUDIO_MODEL` | `gemma-4-e4b` | Model ID as shown in LM Studio |
+| `WHISPER_MODEL` | `base` | Whisper model for speech-to-text |
+| `CHAT_HOST` | `127.0.0.1` | Address Gradio listens on |
+| `CHAT_PORT` | `7860` | Port Gradio listens on |
+| `CHAT_USER` / `CHAT_PASSWORD` | – | Login, required when `CHAT_HOST` is not local |
 
 ```bash
 LMSTUDIO_BASE_URL=http://192.168.1.10:1234/v1 LMSTUDIO_MODEL=llava-1.6 python app.py
 ```
 
 `api_key` is set to `"not-needed"` – LM Studio requires no authentication.
+
+To use the chat from other devices in your network, set a login. Without one the app refuses to start on a non-local address, because anyone who can reach the port could use your model and upload files:
+
+```bash
+CHAT_HOST=0.0.0.0 CHAT_USER=ich CHAT_PASSWORD='ein-langes-passwort' python app.py
+```
+
+Uploaded files are only read from Gradio's upload folder, so paths sent by a client cannot make the app read other files on your computer.
 
 ---
 
